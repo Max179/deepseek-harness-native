@@ -23,7 +23,7 @@ DeepSeek Harness Native 只补上桌面体验，不重新实现 Harness：
 - **极简轻量**：使用系统原生 WebView；macOS 版基于 WKWebView，不内置 Electron 或 Chromium。
 - **智能复用运行时**：优先使用本机已有的 Node.js 22+ 和 `@deepseek-ai/dsh`，避免重复占用空间。
 - **不再丢失地址**：固定桌面入口，不需要记住 `http://127.0.0.1:3080`，也不依赖浏览器历史记录。
-- **生命周期可控**：连接已运行的 Harness；如果由 App 启动，则退出时一并清理子进程。
+- **生命周期可控**：只复用经过进程身份验证的官方 Harness；如果由 App 启动，则退出时一并清理子进程。
 - **升级友好**：桌面壳与官方 Harness 解耦，更新官方 npm 包即可获得最新能力。
 - **本地优先**：窗口只信任本机 Harness 地址；外部链接交给系统浏览器，密钥继续由官方 Harness 管理。
 
@@ -72,18 +72,20 @@ open ".build/DeepSeek Harness Native.app"
 ```
 
 构建脚本生成同时支持 Apple Silicon 与 Intel 的 macOS 13+ Universal 2 应用。
+本地构建默认进行 ad-hoc 代码签名并密封 App 内容；发布构建可通过
+`DEEPSEEK_HARNESS_SIGN_IDENTITY="Developer ID Application: ..."` 指定正式签名身份。
 
 ## 工作方式
 
 ```text
 双击 DeepSeek Harness Native
         │
-        ├─ 发现 127.0.0.1:3080 已是官方 Harness → 直接连接
+        ├─ 验证 3080 的监听进程和页面均为官方 Harness → 直接连接
         │
-        └─ 未运行 → 解析 Node.js 22+ 与官方 dsh
+        └─ 未运行或身份不可信 → 解析并验证 Node.js 22+ 与官方 dsh
                       │
-                      ├─ 启动 dsh web
-                      ├─ 健康检查
+                      ├─ 在随机回环端口启动 dsh web
+                      ├─ 有界健康检查
                       └─ 在系统 WebView 中打开官方 UI
 ```
 
@@ -94,7 +96,9 @@ open ".build/DeepSeek Harness Native.app"
 - App 不读取、复制或上传 API Key。
 - Provider 凭据仍由官方 DeepSeek Harness 的配置机制管理。
 - Harness 服务仅通过本机回环地址连接。
-- 外部网页不会在高权限本地窗口中直接打开。
+- WebView 仅允许当前 Harness 的精确来源；用户点击的 HTTP(S)/邮件链接交给系统应用。
+- Node.js 与 dsh 入口会验证版本、包名和文件权限；危险注入环境变量不会传给子进程。
+- 日志目录权限为 `0700`、日志文件权限为 `0600`。
 
 安全问题请参阅 [SECURITY.md](SECURITY.md)。
 
