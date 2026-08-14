@@ -10,7 +10,7 @@ DeepSeek Harness Native is deliberately a shell, not a fork of DeepSeek Harness.
 │  native window · runtime discovery · logs   │
 │  health check · child-process lifecycle      │
 └──────────────────────┬───────────────────────┘
-                       │ http://127.0.0.1:3080
+                       │ http://127.0.0.1:{verified or private port}
 ┌──────────────────────▼───────────────────────┐
 │ Official DeepSeek Harness                    │
 │  dsh web · official UI · plugins · sessions  │
@@ -25,10 +25,12 @@ The shell owns only desktop concerns. The official runtime owns all agent behavi
 - AppKit manages the application and native window.
 - WKWebView renders the official local UI using the WebKit already supplied by macOS.
 - `RuntimeResolver` finds a compatible Node.js 22+ binary and the official `@deepseek-ai/dsh` entry point.
-- The shell attaches to a valid existing Harness instance or starts a child process.
-- A response signature check prevents an unrelated service on port 3080 from being mistaken for Harness.
-- External links are opened by the default system browser.
-- Logs are written to `~/Library/Logs/DeepSeek Harness Native/dsh.log`.
+- The shell attaches only when port 3080 belongs to the current user's official dsh process and its response carries the Harness boot signature.
+- Otherwise, the shell allocates a random loopback port and starts its own official dsh child process.
+- Navigation stays on the exact active origin. Explicitly clicked HTTP(S) and mail links open in the default system application; custom and file schemes are blocked.
+- Health checks stop reading after 64 KiB and use short socket timeouts.
+- Logs are written to `~/Library/Logs/DeepSeek Harness Native/dsh.log` with user-only permissions.
+- The App is single-instance per bundle identifier and manages only the child it starts.
 
 ## Runtime resolution order
 
@@ -36,7 +38,7 @@ The shell owns only desktop concerns. The official runtime owns all agent behavi
 2. Common Homebrew, Volta, asdf, mise, fnm, and nvm locations.
 3. App-managed runtime directory reserved for the Adaptive Runtime edition.
 
-The resolver validates the Node major version before launching Harness.
+The resolver validates the Node major version, executable permissions, dsh package identity, and package permissions before launching Harness. Dynamic-loader and Node injection variables are removed from the child environment while provider configuration remains untouched.
 
 ## Cross-platform direction
 

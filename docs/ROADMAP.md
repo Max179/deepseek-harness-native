@@ -8,6 +8,10 @@
 - [x] Health check and startup timeout
 - [x] Runtime discovery without user-specific paths
 - [x] Universal 2 build script targeting macOS 13+
+- [x] Exact-origin WebView navigation policy
+- [x] Verified official-process reuse and private random ports
+- [x] Runtime/file-permission validation and protected logs
+- [x] Single-instance behavior and signed local builds
 
 ## Phase 2 — distributable macOS release
 
