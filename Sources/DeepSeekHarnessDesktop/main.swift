@@ -43,6 +43,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         appMenuItem.submenu = appMenu
         mainMenu.addItem(appMenuItem)
 
+        let editMenuItem = NSMenuItem()
+        let editMenu = NSMenu(title: "编辑")
+        let cutItem = NSMenuItem(title: "剪切", action: #selector(NSText.cut(_:)), keyEquivalent: "x")
+        let copyItem = NSMenuItem(title: "复制", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
+        let pasteItem = NSMenuItem(title: "粘贴", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
+        let selectAllItem = NSMenuItem(title: "全选", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
+        [cutItem, copyItem, pasteItem, selectAllItem].forEach { editMenu.addItem($0) }
+        editMenuItem.submenu = editMenu
+        mainMenu.addItem(editMenuItem)
+
         let viewMenuItem = NSMenuItem()
         let viewMenu = NSMenu(title: "视图")
         viewMenu.addItem(withTitle: "重新加载", action: #selector(reloadPage), keyEquivalent: "r")
@@ -185,6 +195,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         newWindow.contentView = view
         newWindow.isReleasedWhenClosed = false
         newWindow.makeKeyAndOrderFront(nil)
+        newWindow.makeFirstResponder(view)
         window = newWindow
         NSApp.activate(ignoringOtherApps: true)
         view.load(URLRequest(url: harnessURL))
